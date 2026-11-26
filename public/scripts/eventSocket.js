@@ -42,7 +42,14 @@ function handleWebsocketMessageCommon(msg) {
 
 	switch (msg.eventType) {
 		case 'GOAL':
-			addScore(msg.team === 'HOME');
+			addScore(msg.team === 'HOME', msg.points ?? 1);
+			break;
+		case 'POINT_1':
+		case 'POINT_2':
+		case 'POINT_3':
+			if (msg.points) {
+				addScore(msg.team === 'HOME', msg.points);
+			}
 			break;
 		case 'OWN_GOAL':
 			decreaseScore(msg.team === 'HOME');
@@ -61,11 +68,11 @@ function handleWebsocketMessageCommon(msg) {
 	handleEventInternal(msg);
 }
 
-function addScore(homeTeam) {
+function addScore(homeTeam, points) {
 	if (homeTeam) {
-		scoreHome += 1;
+		scoreHome += points;
 	} else {
-		scoreAway += 1;
+		scoreAway += points;
 	}
 	updateScoreboard();
 }

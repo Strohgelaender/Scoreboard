@@ -397,8 +397,16 @@ html {
 
 #aufstellungSpielfeldCircle > circle,
 #aufstellungSpielfeldLine > line,
-#aufstellungGoalline > path {
+#aufstellungFutsalGoalArea > path,
+#aufstellungBasketballCourt > path {
 	stroke: var(--spielfeld-color);
+}
+
+#aufstellungBasketballCourt > .basketball-court-line {
+	fill: none;
+	stroke-width: 4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
 }
 
 #aufstellungCoachBox {
@@ -445,13 +453,52 @@ html {
 	}
 }
 
-#aufstellungGoalline {
+@keyframes drawBasketballCourtIn {
+	from {
+		stroke-dashoffset: 1000;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+@keyframes drawBasketballCourtOut {
+	from {
+		stroke-dashoffset: 0;
+	}
+	to {
+		stroke-dashoffset: 1000;
+	}
+}
+
+.aufstellungCourtMarking {
 	position: absolute;
 	left: 1600px;
 	top: 230px;
 	z-index: 5;
-	stroke-dasharray: 1200; /* Large value for the full length of the paths/lines */
-	stroke-dashoffset: 1200; /* Initially hidden */
+}
+
+.aufstellungCourtMarking:not(.active) {
+	display: none;
+}
+
+#aufstellungFutsalGoalArea {
+	stroke-dasharray: 1200;
+	stroke-dashoffset: 1200;
+}
+
+#basketballCourtLines,
+#basketballNoChargeArc,
+#basketballHoop {
+	stroke-dasharray: 1000;
+	stroke-dashoffset: 1000;
+}
+
+#aufstellungBasketballCourt {
+	left: 1400px;
+	top: 200px;
+	width: 600px;
+	height: 800px;
 }
 
 #aufstellungTeamname {
@@ -928,7 +975,7 @@ html {
 }
 
 .tableTable {
-	font-size: 30px;
+	font-size: 28px;
 	text-align: center;
 }
 
@@ -957,6 +1004,10 @@ html {
 
 .last {
 	background-color: red;
+}
+
+.promotion {
+	background-color: green;
 }
 
 .tableTeamLogo {

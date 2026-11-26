@@ -23,7 +23,7 @@ export class ObsService {
 	}
 
 	handleEvent(event) {
-		if (event.eventType === 'GOAL') {
+		if (event.eventType === 'GOAL' || (event.eventType.startsWith('POINT_') && event.points)) {
 			this.logEvent(event);
 		}
 		if (event.eventType === 'TOGGLE_SCOREBOARD') {

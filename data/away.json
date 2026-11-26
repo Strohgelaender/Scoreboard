@@ -1,8 +1,8 @@
 {
-	"name": "Pfaffengrund",
-	"fullName": "TSV Pfaffengrund",
+	"name": "Altdorf",
+	"fullName": "TV 1881 Altdorf",
 	"shirtColor": "#000000",
-	"imagePath": "/images/Pfaffengrund.png",
+	"imagePath": "/images/logo.png",
 	"coach": {
 		"firstName": "",
 		"lastName": ""

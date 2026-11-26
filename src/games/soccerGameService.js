@@ -1,0 +1,19 @@
+import { GameService } from '../gameService.js';
+
+export class SoccerGameService extends GameService {
+	constructor(sendEvent, sendWS) {
+		super(sendEvent, sendWS, {
+			periodDuration: 45 * 60 * 1000,
+			periods: 2,
+			countUp: true,
+			breakAfterPeriods: [1],
+			preGameText: '2. Spieltag | Kreisklasse A Heidelberg',
+			leagueName: 'Kreisklasse A Heidelberg',
+			tableDifferenceLabel: 'Tordiff.',
+			leagueLogo: null,
+			tableRelegationPositions: [9],
+			tableLastPositions: [10],
+			tablePromotionPositions: [],
+		});
+	}
+}

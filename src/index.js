@@ -3,7 +3,7 @@ import express from 'express';
 import bodyParser from 'body-parser';
 import { tinyws } from 'tinyws';
 import fs from 'fs';
-import { GameService } from './gameService.js';
+import { createGameService } from './gameServiceFactory.js';
 import { ObsService } from './obsService.js';
 import { FllTeamManager } from './fllTeamManager.js';
 
@@ -19,7 +19,7 @@ const timerWS = {
 	teamB: [],
 };
 
-let game = new GameService(sendEvent, sendTime);
+let game = createGameService(sendEvent, sendTime);
 let obs = new ObsService();
 const fllManager = new FllTeamManager();
 
@@ -90,6 +90,23 @@ app.get('/data/info', (req, res) => {
 		home: game.homeTeam,
 		away: game.awayTeam,
 		section: game.matchTimer.getSection(),
+		game: {
+			periodDuration: game.rules.periodDuration,
+			periods: game.rules.periods,
+			countUp: game.rules.countUp,
+			lineupCourtMarking: game.rules.lineupCourtMarking ?? 'futsal-goal-area',
+			breakAfterPeriods: game.rules.breakAfterPeriods ?? [],
+			halfTimeAfterPeriods: game.rules.halfTimeAfterPeriods ?? game.rules.breakAfterPeriods ?? [],
+			preGameText: game.rules.preGameText,
+			leagueName: game.rules.leagueName,
+			tableDifferenceLabel: game.rules.tableDifferenceLabel,
+			leagueLogo: game.rules.leagueLogo,
+			tableRelegationPositions: game.rules.tableRelegationPositions,
+			tableLastPositions: game.rules.tableLastPositions,
+			tablePromotionPositions: game.rules.tablePromotionPositions,
+		},
+		matchEnded: game.matchTimer.finished,
+		timerRunning: game.matchTimer.isRunning(),
 		matchday: process.env.MATCHDAY,
 	};
 	res.send(data);

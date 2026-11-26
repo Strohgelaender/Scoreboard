@@ -46,6 +46,9 @@ let coaches;
 let time;
 let section = 1;
 let matchdayNumber;
+let gameRules;
+let matchEnded = false;
+let matchTimerRunning = false;
 
 document.addEventListener('DOMContentLoaded', () => {
 	loadTeams();
@@ -76,7 +79,12 @@ function loadTeams() {
 
 			matchdayNumber = value.matchday;
 			section = value.section;
-			if (section === 2) {
+			gameRules = value.game;
+			updateLeagueTableSettings(gameRules);
+			updateLineupCourtMarking(gameRules?.lineupCourtMarking);
+			matchEnded = value.matchEnded;
+			matchTimerRunning = value.timerRunning;
+			if (section > 1) {
 				updateHalfIndicator();
 			}
 			if (foulsHomePre !== foulsHome || foulsAwayPre !== foulsAway) {
@@ -101,10 +109,29 @@ function updateTimerFromServer() {
 	});
 }
 
+function updateLeagueTableSettings(rules) {
+	setText('tableTitle', rules?.leagueName ?? '');
+	setText('tableHeaderGoalDiff', rules?.tableDifferenceLabel ?? 'Tordiff.');
+
+	const logo = document.getElementById('tableLogo');
+	if (rules?.leagueLogo) {
+		logo.src = rules.leagueLogo;
+		logo.style.display = '';
+	} else {
+		logo.removeAttribute('src');
+		logo.style.display = 'none';
+	}
+}
+
 function handleEventInternal(event) {
 	switch (event.eventType) {
 		case 'GOAL':
 			showGoalAnimation(event);
+			updateScoreboardInternal();
+			break;
+		case 'POINT_1':
+		case 'POINT_2':
+		case 'POINT_3':
 			updateScoreboardInternal();
 			break;
 		case 'OWN_GOAL':
@@ -170,6 +197,23 @@ function handleEventInternal(event) {
 		case 'LAST_MATCHDAY':
 			bigContentSafeguard(LAST_MATCHDAY, () => showLastMatchday(event.matchday));
 			break;
+		case 'NEXT_PERIOD':
+			section = event.period ?? section + 1;
+			matchTimerRunning = false;
+			updateHalfIndicator();
+			break;
+		case 'MATCH_TIMER_STATE':
+			section = event.section ?? section;
+			matchTimerRunning = event.isRunning;
+			if (event.reset) {
+				matchEnded = false;
+			}
+			updateHalfIndicator();
+			break;
+		case 'MATCH_END':
+			matchEnded = true;
+			matchTimerRunning = false;
+			break;
 		case 'SECOND_HALF':
 			section++;
 			updateHalfIndicator();
@@ -203,6 +247,8 @@ function updateHalfIndicator() {
 		setText('halfSup', 'nd');
 	} else if (section === 3) {
 		setText('halfSup', 'rd');
+	} else {
+		setText('halfSup', 'th');
 	}
 }
 
@@ -327,22 +373,29 @@ function toggleBigScoreboard(goalEvents) {
 }
 
 function setBigExtraText(goalEvents) {
-	let showingText = true;
-	if ((section === 2 && time === '00:00') || (section === 3 && time === DEFAULT_TIME) || (section === 2 && time === '90:00')) {
-		if (scoreHome === scoreAway && false) {
-			// activate for playoff matches
-			setText('bigAdditionalText', 'Ende 2. Halbzeit');
-		} else {
-			setText('bigAdditionalText', 'Endestand');
+	const periodDuration = gameRules?.periodDuration ?? 45 * 60 * 1000;
+	const periods = gameRules?.periods ?? 2;
+	const countUp = gameRules?.countUp ?? true;
+	const halfTimeAfterPeriods = gameRules?.halfTimeAfterPeriods ?? gameRules?.breakAfterPeriods ?? [1];
+	const initialTime = countUp ? DEFAULT_TIME : formatMatchTime(periodDuration);
+	const elapsedSeconds = parseMatchTime(time);
+	const isHalfTime = halfTimeAfterPeriods.some((period) => {
+		if (countUp) {
+			return period < periods && elapsedSeconds === (period * periodDuration) / 1000 && !matchTimerRunning;
 		}
-	} else if (section === 1 && time === DEFAULT_TIME) {
-		setText('bigAdditionalText', '2. Spieltag | Kreisklasse A Heidelberg'); // TODO evn-Var + Admin-Feld
-	} else if ((section === 1 && time === '00:00') || (section === 2 && time === DEFAULT_TIME) || time === '45:00') {
-		setText('bigAdditionalText', 'Halbzeitstand');
-	} else {
-		setText('bigAdditionalText', '');
-		showingText = false;
+		return ((period < periods && section === period) || section === period + 1) && time === DEFAULT_TIME && !matchTimerRunning;
+	});
+
+	let additionalText = '';
+	if (matchEnded) {
+		additionalText = 'Endestand';
+	} else if (isHalfTime) {
+		additionalText = 'Halbzeitstand';
+	} else if (section === 1 && time === initialTime) {
+		additionalText = gameRules?.preGameText ?? '';
 	}
+	setText('bigAdditionalText', additionalText);
+	const showingText = Boolean(additionalText);
 
 	const expectedGoals = scoreHome + scoreAway;
 	if (!goalEvents || expectedGoals !== goalEvents.length || expectedGoals === 0) {
@@ -388,6 +441,21 @@ function setBigExtraText(goalEvents) {
 	}
 
 	return true;
+}
+
+function formatMatchTime(duration) {
+	const totalSeconds = Math.floor(duration / 1000);
+	const minutes = Math.floor(totalSeconds / 60);
+	const seconds = totalSeconds % 60;
+	return `${minutes < 10 ? '0' : ''}${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+}
+
+function parseMatchTime(value) {
+	if (!value) {
+		return null;
+	}
+	const [minutes, seconds] = value.split(':').map(Number);
+	return minutes * 60 + seconds;
 }
 
 function setGoalScorersText(goals, id) {
@@ -761,7 +829,7 @@ function animateLineup(team, players) {
 		currentContent = LINEUP;
 		animate('aufstellungSpielfeldCircle', 'drawCircleIn', duration);
 		animate('aufstellungSpielfeldLine', 'drawLineIn', duration);
-		animate('aufstellungGoalline', 'drawLineIn', duration);
+		animateLineupCourtMarking(true, duration);
 		animate('aufstellungBox', 'revealToLeft', duration);
 		animate('aufstellungLogo', 'growImage', duration);
 	} else {
@@ -770,7 +838,7 @@ function animateLineup(team, players) {
 		// Reversed bezier curve via https://codepen.io/michellebarker/pen/jQpwKq
 		const curve = 'cubic-bezier(0.88, 0.00, 0.84, 1.00)';
 		animate('aufstellungSpielfeldLine', 'drawLineOut', duration, curve);
-		animate('aufstellungGoalline', 'drawLineOut', duration, curve);
+		animateLineupCourtMarking(false, duration, curve);
 		animate('aufstellungSpielfeldCircle', 'drawCircleOut', duration, curve);
 		animate('aufstellungBox', 'revealToLeftOut', duration, curve);
 		animate('aufstellungLogo', 'hideImage', '1s', curve);
@@ -778,6 +846,23 @@ function animateLineup(team, players) {
 			startingPlayersTable.replaceChildren();
 			substitutePlayersTable.replaceChildren();
 		}, 2000);
+	}
+}
+
+function updateLineupCourtMarking(marking) {
+	const basketball = marking === 'basketball-three-point';
+	document.getElementById('aufstellungFutsalGoalArea').classList.toggle('active', !basketball);
+	document.getElementById('aufstellungBasketballCourt').classList.toggle('active', basketball);
+}
+
+function animateLineupCourtMarking(visible, duration, curve) {
+	const basketball = gameRules?.lineupCourtMarking === 'basketball-three-point';
+	if (basketball) {
+		animate('basketballCourtLines', visible ? 'drawBasketballCourtIn' : 'drawBasketballCourtOut', duration, curve);
+		animate('basketballNoChargeArc', visible ? 'drawBasketballCourtIn' : 'drawBasketballCourtOut', duration, curve);
+		animate('basketballHoop', visible ? 'drawBasketballCourtIn' : 'drawBasketballCourtOut', duration, curve);
+	} else {
+		animate('aufstellungFutsalGoalArea', visible ? 'drawLineIn' : 'drawLineOut', duration, curve);
 	}
 }
 
@@ -855,7 +940,9 @@ function updateRefText(referees) {
 
 function showTable(table) {
 	if (currentContent === TABLE) {
-		animate('tableLogo', 'hideImage');
+		if (document.getElementById('tableLogo').style.display !== 'none') {
+			animate('tableLogo', 'hideImage');
+		}
 		animate('table', 'revealToLeftOut');
 		setTimeout(() => {
 			const table = document.getElementById('tableTeams');
@@ -868,7 +955,9 @@ function showTable(table) {
 		for (let i = 0; i < table.length; i++) {
 			createTableRow(table[i], tableContent, i);
 		}
-		animate('tableLogo', 'growImage');
+		if (document.getElementById('tableLogo').style.display !== 'none') {
+			animate('tableLogo', 'growImage');
+		}
 		animate('table', 'revealToLeft');
 		currentContent = TABLE;
 	}
@@ -995,10 +1084,13 @@ function createTableRow(team, tableContent, i, short = false) {
 	row.classList.add('tableTeamRow');
 
 	const rank = createElement('td', team.rank);
-	if (i === 8) {
+	const position = i + 1;
+	if (gameRules?.tableRelegationPositions?.includes(position)) {
 		rank.classList.add('relegation');
-	} else if (i === 9) {
+	} else if (gameRules?.tableLastPositions?.includes(position)) {
 		rank.classList.add('last');
+	} else if (gameRules?.tablePromotionPositions?.includes(position)) {
+		rank.classList.add('promotion');
 	}
 	row.appendChild(rank);
 

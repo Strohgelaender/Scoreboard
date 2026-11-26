@@ -1,8 +1,8 @@
 {
-	"name": "VfB Wiesloch",
-	"fullName": "VfB Wiesloch",
-	"shirtColor": "#ff00ff",
-	"imagePath": "/images/wiesloch.png",
+	"name": "Dingolfing",
+	"fullName": "Dukes Dingolfing",
+	"shirtColor": "#19018f",
+	"imagePath": "/images/tvd-wappen.png",
 	"coach": {
 		"firstName": "",
 		"lastName": ""

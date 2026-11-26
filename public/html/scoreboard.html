@@ -18,7 +18,6 @@
 		<link rel="preload" href="/images/small/F95.png" as="image" />
 		<link rel="preload" href="/images/small/jahn_futsal.png" as="image" />
 		<link rel="preload" href="/images/small/SV.png" as="image" />
-		<link rel="preload" href="/images/Futsal-BL_Logo_rechts_RGB_neg.png" as="image" />
 	</head>
 	<body>
 		<div id="scoreboardCSS">
@@ -142,10 +141,13 @@
 					<!-- Line going from the top to the bottom -->
 					<line class="line" x1="50" y1="0" x2="50" y2="1200" stroke="#0088f7" stroke-width="4" />
 				</svg>
-				<svg id="aufstellungGoalline" width="400" height="800">
-					<!-- Vertical goal line -->
-					<!-- line x1="360" y1="100" x2="360" y2="700" stroke="#0088f7" stroke-width="4"/ -->
-					<path d="M 360 100 A 240 240 0 0 0 120 340 L 120 460 A 240 240 0 0 0 360 700" stroke="#0088f7" fill="none" stroke-width="4" />
+				<svg id="aufstellungFutsalGoalArea" class="aufstellungCourtMarking active" width="400" height="800">
+					<path pathLength="1200" d="M 360 100 A 240 240 0 0 0 120 340 L 120 460 A 240 240 0 0 0 360 700" fill="none" stroke-width="4" />
+				</svg>
+				<svg id="aufstellungBasketballCourt" class="aufstellungCourtMarking" width="600" height="800" viewBox="0 0 600 800">
+					<path id="basketballCourtLines" pathLength="1000" class="basketball-court-line" d="M 800 60 L 380 60 A 250 340 0 0 0 380 740 L 800 740 M 800 250 L 420 250 L 420 550 L 800 550 M 420 270 A 130 130 0 0 0 420 530" />
+					<path id="basketballNoChargeArc" pathLength="1000" class="basketball-court-line" d="M 800 350 A 50 50 0 0 0 800 450" />
+					<circle id="basketballHoop" pathLength="1000" class="basketball-court-line" cx="770" cy="400" r="10" />
 				</svg>
 			</div>
 		</div>
@@ -199,7 +201,7 @@
 		<div id="table">
 			<div id="tableContent">
 				<span id="tableTitle">Futsal Bundesliga</span>
-				<img id="tableLogo" src="/images/Futsal-BL_Logo_rechts_RGB_neg.png" />
+				<img id="tableLogo" alt="" />
 				<img id="tableStripes" class="stripes" src="/images/Stripes.png" />
 				<table id="tableBox">
 					<tbody id="tableTeams" class="tableTable">

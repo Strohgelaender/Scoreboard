@@ -23,6 +23,9 @@ function loadTeams() {
 function handleEventInternal(event) {
 	switch (event.eventType) {
 		case 'GOAL':
+		case 'POINT_1':
+		case 'POINT_2':
+		case 'POINT_3':
 		case 'OWN_GOAL':
 			saveScoreboardScreenshot();
 			break;

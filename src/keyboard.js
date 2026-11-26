@@ -9,7 +9,7 @@ export class Keyboard {
 		});
 		this.rl.on('line', (input) => {
 			input = input.trim().toUpperCase();
-			this.handInputFLL(input);
+			this.handleInput(input);
 		});
 	}
 
@@ -44,6 +44,11 @@ export class Keyboard {
 			case 'GOAL':
 			case 'SCORE':
 				this.eventEmitter('GOAL');
+				break;
+			case 'POINT_1':
+			case 'POINT_2':
+			case 'POINT_3':
+				this.eventEmitter(input);
 				break;
 			case 'OWN GOAL':
 			case 'OWN_GOAL':

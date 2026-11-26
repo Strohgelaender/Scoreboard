@@ -1,28 +1,18 @@
 import { Timer } from './timer.js';
+import { MatchTimer } from './matchTimer.js';
 import fs from 'fs';
 
 const HOME_PATH = 'data/home.json';
 const AWAY_PATH = 'data/away.json';
 
-const FUTSAL_MATCH_TIME = 20 * 60 * 1000; // 20 minutes
-const FUTSAL_HALFTIME_TIME = (14 * 60 + 30) * 1000; // 14:30 minutes
-
-const BEACHSOCCER_MATCH_TIME = 12 * 60 * 1000; // 12 minutes
-
-const SOCCER_MATCH_TIME = 45 * 60 * 1000; // 45 minutes
-
-const DEFAULT_MATCH_TIME = SOCCER_MATCH_TIME;
-const HALFTIME_TIME = FUTSAL_HALFTIME_TIME; // TODO
-
-const debug = true;
-
 export class GameService {
-	constructor(sendEvent, sendWS) {
+	constructor(sendEvent, sendWS, rules) {
 		this.sendEvent = sendEvent;
 		this.sendWS = sendWS;
+		this.rules = rules;
 		this.homeTeam = JSON.parse(fs.readFileSync(HOME_PATH, 'utf-8'));
 		this.awayTeam = JSON.parse(fs.readFileSync(AWAY_PATH, 'utf-8'));
-		this.halftimeTimer = new Timer(HALFTIME_TIME, (text) => {
+		this.halftimeTimer = new Timer(rules.halftimeDuration ?? 15 * 60 * 1000, (text) => {
 			this.sendWS('half', text);
 		});
 
@@ -32,22 +22,15 @@ export class GameService {
 		this.scoreAway = 0;
 		this.foulsHome = 0;
 		this.foulsAway = 0;
-		this.matchTimer = new Timer(
-			DEFAULT_MATCH_TIME,
+		this.periodTransitionTimeout = null;
+		this.matchTimer = new MatchTimer(
+			rules.periodDuration,
+			rules.periods,
 			(text) => {
 				this.sendWS('game', text);
 			},
-			() => {
-				setTimeout(() => {
-					this.sendEvent({ eventType: 'SECOND_HALF' });
-					this.sendEvent({ eventType: 'CLEAR_FOULS' });
-					// This callback is delayed and the section is already updated.
-					if (this.matchTimer.getSection() === 2) {
-						this.sendEvent({ eventType: 'HALFTIME_TIMER' });
-					}
-					// this.matchTimer.resetTimer();
-				}, 10_000);
-			},
+			(period) => this.handlePeriodEnd(period),
+			rules.countUp,
 		);
 		this.readTeams();
 	}
@@ -63,6 +46,7 @@ export class GameService {
 	}
 
 	reset() {
+		this.clearPeriodTransition();
 		this.homeTeam = JSON.parse(fs.readFileSync(HOME_PATH, 'utf-8'));
 		this.awayTeam = JSON.parse(fs.readFileSync(AWAY_PATH, 'utf-8'));
 		this.redCardTimers = [];
@@ -89,11 +73,20 @@ export class GameService {
 	}
 
 	handleEvent(event) {
+		if (event.eventType === 'RESET_TIMER') {
+			this.clearPeriodTransition();
+		}
 		if (this.matchTimer.handleTimerEvent(event)) {
 			// true if event got picked up by timer
 			for (const timer of this.redCardTimers) {
 				timer.handleTimerEvent(event);
 			}
+			this.sendEvent({
+				eventType: 'MATCH_TIMER_STATE',
+				isRunning: this.matchTimer.isRunning(),
+				section: this.matchTimer.getSection(),
+				reset: event.eventType === 'RESET_TIMER',
+			});
 			return true;
 		} else if (event.eventType === 'HALFTIME_TIMER') {
 			this.halftimeTimer.startTimer();
@@ -101,16 +94,22 @@ export class GameService {
 		}
 
 		if (event.eventType === 'GOAL') {
-			this.addScore(event.team === 'HOME');
+			const points = this.getScorePoints(event);
+			event.points = points;
+			this.addScore(event.team === 'HOME', points);
 			this.handleRedCardGoal(event);
-			// this.pauseTimer();
 		} else if (event.eventType === 'OWN_GOAL') {
 			this.reduceScore(event.team === 'HOME');
+		} else if (event.eventType.startsWith('POINT_')) {
+			const points = this.getScorePoints(event);
+			if (points) {
+				event.points = points;
+				this.addScore(event.team === 'HOME', points);
+			}
 		}
 
 		if (event.eventType === 'FOUL') {
 			this.addFoul(event.team === 'HOME');
-			// this.pauseTimer();
 		} else if (event.eventType === 'REMOVE_FOUL') {
 			this.reduceFoul(event.team === 'HOME');
 		} else if (event.eventType === 'CLEAR_FOULS') {
@@ -118,13 +117,7 @@ export class GameService {
 		}
 
 		if (event.eventType === 'RED_CARD') {
-			// this.pauseTimer();
 			this.addRedCardTimer(event);
-		}
-
-		if (event.eventType === 'REFRESH') {
-			// Don't reload files, use value from admin page
-			// this.reloadTeamFiles();
 		}
 
 		if (event.eventType === 'SHOW_GOAL' || event.eventType === 'SHOW_OWN_GOAL') {
@@ -133,10 +126,37 @@ export class GameService {
 
 		this.addEventData(event, this.getTeam(event.team));
 
-		if (debug) {
-			console.log(event);
-		}
 		return false;
+	}
+
+	handlePeriodEnd(period) {
+		if (period >= this.rules.periods) {
+			this.sendEvent({ eventType: 'MATCH_END', period });
+			return;
+		}
+
+		this.clearPeriodTransition();
+		this.periodTransitionTimeout = setTimeout(() => {
+			this.periodTransitionTimeout = null;
+			this.sendEvent({ eventType: 'NEXT_PERIOD', period: period + 1 });
+			if (this.rules.resetFoulsEachPeriod) {
+				this.sendEvent({ eventType: 'CLEAR_FOULS' });
+			}
+			if (this.rules.breakAfterPeriods?.includes(period)) {
+				this.sendEvent({ eventType: 'HALFTIME_TIMER' });
+			}
+		}, 10_000);
+	}
+
+	clearPeriodTransition() {
+		if (this.periodTransitionTimeout) {
+			clearTimeout(this.periodTransitionTimeout);
+			this.periodTransitionTimeout = null;
+		}
+	}
+
+	getScorePoints(event) {
+		return event.eventType === 'GOAL' ? 1 : 0;
 	}
 
 	pauseTimer() {
@@ -157,23 +177,15 @@ export class GameService {
 			team = team === 'HOME' ? 'AWAY' : 'HOME';
 		}
 		if (player) {
-			// 18:43
-			const time = this.matchTimer.getTimeText();
-			if (time) {
-				// 18
-				const timerMinute = +time.split(':')[0];
-				// 2
-				// const gameMinute = 20 - timerMinute + (this.matchTimer.section === 2 ? 20 : 0);
-				const gameMinute = timerMinute + 1;
-				this.goalEvents.push({
-					player: player,
-					minute: gameMinute,
-					team,
-					scoreHome: this.scoreHome,
-					scoreAway: this.scoreAway,
-					ownGoal,
-				});
-			}
+			const gameMinute = Math.floor(this.matchTimer.getElapsedTime() / 60_000) + 1;
+			this.goalEvents.push({
+				player,
+				minute: gameMinute,
+				team,
+				scoreHome: this.scoreHome,
+				scoreAway: this.scoreAway,
+				ownGoal,
+			});
 		}
 	}
 
@@ -249,23 +261,19 @@ export class GameService {
 		this.redCardTimers.push(timer);
 	}
 
-	addScore(homeTeam) {
+	addScore(homeTeam, points = 1) {
 		if (homeTeam) {
-			this.scoreHome += 1;
+			this.scoreHome += points;
 		} else {
-			this.scoreAway += 1;
+			this.scoreAway += points;
 		}
 	}
 
 	reduceScore(homeTeam) {
 		if (homeTeam) {
-			if (this.scoreHome > 0) {
-				this.scoreHome -= 1;
-			}
+			this.scoreHome = Math.max(0, this.scoreHome - 1);
 		} else {
-			if (this.scoreAway > 0) {
-				this.scoreAway -= 1;
-			}
+			this.scoreAway = Math.max(0, this.scoreAway - 1);
 		}
 	}
 
@@ -279,13 +287,9 @@ export class GameService {
 
 	reduceFoul(homeTeam) {
 		if (homeTeam) {
-			if (this.foulsHome > 0) {
-				this.foulsHome -= 1;
-			}
+			this.foulsHome = Math.max(0, this.foulsHome - 1);
 		} else {
-			if (this.foulsAway > 0) {
-				this.foulsAway -= 1;
-			}
+			this.foulsAway = Math.max(0, this.foulsAway - 1);
 		}
 	}
 }

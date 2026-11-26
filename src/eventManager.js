@@ -2,7 +2,10 @@
 // and the index.js server. It handles event creation, resets, and loading data.
 
 import { sendEvent } from './index.js';
-import { parseMatchEvents, readLastMatchday, readMatchday, readNextMatchday, readReferees, readTable } from './AufstellungParser.js';
+import {
+	parseMatchEvents,
+	readBasketballTable, readLastMatchday, readMatchday, readNextMatchday, readReferees, readTable
+} from './AufstellungParser.js';
 
 const DEFAULT_EVENT = { number: '' };
 
@@ -114,7 +117,7 @@ function sendAndReset() {
 		event = { ...DEFAULT_EVENT };
 		return;
 	}
-	if (event.eventType === 'GOAL') {
+	if (event.eventType === 'GOAL' || event.eventType.startsWith('POINT_')) {
 		// Keep team info to make following show goal easier
 		event = { ...DEFAULT_EVENT, team: originalEvent.team };
 	} else if (!event.eventType.startsWith('SHOW')) {
@@ -184,7 +187,8 @@ async function saveReferees(force = false) {
 
 async function loadTable(force = false) {
 	if (force || !table) {
-		table = await readTable();
+		//table = await readTable();
+		table = await readBasketballTable();
 	}
 }
 
