@@ -3,6 +3,7 @@ import { GameService } from '../gameService.js';
 export class BeachSoccerGameService extends GameService {
 	constructor(sendEvent, sendWS) {
 		super(sendEvent, sendWS, {
+			game: 'beachsoccer',
 			periodDuration: 12 * 60 * 1000,
 			periods: 3,
 			countUp: false,

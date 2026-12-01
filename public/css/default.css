@@ -94,17 +94,9 @@ html {
 	--backsoccer-transparent-background: rgba(0, 0, 0, 0.98);
 	--stripes-animation: none;
 
-	--background: var(--futsal-background);
-	--background-long: var(--futsal-background-long);
-	--transparent-background: var(--futsal-transparent-background);
-	--main-color: var(--futsal-blue-1);
-	--secondary-color: var(--futsal-blue-2);
-	--lower-thirds-top: var(--futsal-blue-1);
-	--lower-thirds-bottom: var(--futsal-blue-2);
-	--spielfeld-color: var(--futsal-spielfeld);
-	--more-info-background: #1eb4c8b3;
-	--stripes-animation: var(--futsal-stripes-animation);
-	--border-radius: 10px;
+    --basketball-orange: #f58220;
+    --basketball-orange-light: #fc9829;
+    --basketball-black: #111111;
 
 	/*--main-color: #e5ae32;
     --secondary-color: #ef4b2d; */
@@ -140,4 +132,38 @@ html {
 	100% {
 		transform: translateX(-100%);
 	}
+}
+
+body:not(.basketball-theme) {
+	--background: var(--futsal-background);
+	--background-long: var(--futsal-background-long);
+	--transparent-background: var(--futsal-transparent-background);
+	--main-color: var(--futsal-blue-1);
+	--secondary-color: var(--futsal-blue-2);
+	--lower-thirds-top: var(--futsal-blue-1);
+	--lower-thirds-bottom: var(--futsal-blue-2);
+	--spielfeld-color: var(--futsal-spielfeld);
+	--more-info-background: #1eb4c8b3;
+	--stripes-animation: var(--futsal-stripes-animation);
+	--border-radius: 10px;
+}
+
+body.basketball-theme {
+	--futsal-background: linear-gradient(to top right, var(--basketball-orange-light) 5%, var(--basketball-black) 100%);
+	--futsal-background-long: linear-gradient(to left, var(--basketball-black) 50%, var(--basketball-orange));
+	--futsal-transparent-background: linear-gradient(to right, rgba(245, 130, 32, 0.8) 25%, rgba(17, 17, 17, 0.9));
+	--accent-color: #ffffff;
+	--futsal-spielfeld: var(--basketball-orange);
+	--foul-warning: #d62828;
+
+	--background: var(--futsal-background);
+	--background-long: var(--futsal-background-long);
+	--transparent-background: var(--futsal-transparent-background);
+	--main-color: var(--basketball-orange);
+	--secondary-color: var(--basketball-black);
+	--lower-thirds-top: var(--basketball-black);
+	--lower-thirds-bottom: var(--basketball-orange);
+	--spielfeld-color: var(--futsal-spielfeld);
+	--more-info-background: rgba(245, 130, 32, 0.7);
+	--stripes-animation: none;
 }

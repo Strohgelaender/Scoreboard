@@ -9,6 +9,7 @@ const POINT_VALUES = {
 export class BasketballGameService extends GameService {
 	constructor(sendEvent, sendWS) {
 		super(sendEvent, sendWS, {
+			game: 'basketball',
 			periodDuration: 10 * 60 * 1000,
 			periods: 4,
 			countUp: false,
