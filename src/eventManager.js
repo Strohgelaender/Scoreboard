@@ -2,10 +2,7 @@
 // and the index.js server. It handles event creation, resets, and loading data.
 
 import { sendEvent } from './index.js';
-import {
-	parseMatchEvents,
-	readBasketballTable, readLastMatchday, readMatchday, readNextMatchday, readReferees, readTable
-} from './AufstellungParser.js';
+import { parseMatchEvents, readBasketballTable, readLastMatchday, readMatchday, readNextMatchday, readReferees, readTable } from './AufstellungParser.js';
 
 const DEFAULT_EVENT = { number: '' };
 

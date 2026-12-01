@@ -147,7 +147,7 @@ export async function readBasketballTable() {
 			const rank = entry.rang;
 			const team = entry.team.teamname;
 			const teamLogo = getTeamLogo(team);
-			const games = entry.s +  entry.n;
+			const games = entry.s + entry.n;
 			const goalDiff = entry.korbdiff;
 			const points = entry.anzGewinnpunkte;
 			result.push({ rank, team, teamLogo, games, goalDiff, points });
@@ -210,7 +210,7 @@ function getTeamLogo(teamName) {
 			return '/images/small/tg_landshut.png';
 		case 'FC Bayern München 3':
 			return '/images/small/fcbayern.png';
-			case 'Dukes Dingolfing':
+		case 'Dukes Dingolfing':
 			return '/images/small/dukes.png';
 		case 'TSV Jahn Freising':
 			return '/images/small/tsv_jahn_freising.png';

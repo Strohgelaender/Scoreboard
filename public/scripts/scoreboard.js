@@ -1105,7 +1105,15 @@ function calculateLiveTable(table, matches) {
 		updateTeamInTable(match, table);
 	}
 	// Include own result in the live table
-	updateTeamInTable({ homeTeam: fullNames[0], awayTeam: fullNames[1], homeScore: scoreHome, awayScore: scoreAway }, table);
+	updateTeamInTable(
+		{
+			homeTeam: fullNames[0],
+			awayTeam: fullNames[1],
+			homeScore: scoreHome,
+			awayScore: scoreAway,
+		},
+		table,
+	);
 	table = sortTable(table);
 	return table;
 }

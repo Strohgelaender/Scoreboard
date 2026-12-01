@@ -120,9 +120,9 @@ const teams = [
 	},
 	{
 		id: 18,
-		name: "SpongeBots",
-		institution: "Carl-Friedrich-Gauß-Gymnasium",
-		location: "Hockenheim",
+		name: 'SpongeBots',
+		institution: 'Carl-Friedrich-Gauß-Gymnasium',
+		location: 'Hockenheim',
 		logo: null,
 	},
 	{
@@ -155,10 +155,10 @@ const teams = [
 	},
 	{
 		id: 23,
-		name: "LEt it GO",
-		institution: "Scheffelgymnasium",
-		location: "Lahr",
-		logo: null
+		name: 'LEt it GO',
+		institution: 'Scheffelgymnasium',
+		location: 'Lahr',
+		logo: null,
 	},
 	{
 		id: 24,
@@ -187,7 +187,7 @@ const orderMapping = {
 	tr2: testround2Order,
 	vr1: round1Order,
 	vr2: round2Order,
-	vr3: round3Order
+	vr3: round3Order,
 };
 
 export class FllTeamManager {
@@ -219,8 +219,8 @@ export class FllTeamManager {
 			const order = orderMapping[newRound];
 			this.i = 0;
 
-			this.sortedTeams = order.map(id => {
-				return teams.find(team => team.id === id) ?? null;
+			this.sortedTeams = order.map((id) => {
+				return teams.find((team) => team.id === id) ?? null;
 			});
 
 			this.teamA = this.sortedTeams[0] ?? null;
@@ -245,12 +245,12 @@ export class FllTeamManager {
 	searchTeam(query) {
 		// Search by ID if query is a number
 		if (typeof query === 'number') {
-			return teams.find(team => team.id === query) ?? null;
+			return teams.find((team) => team.id === query) ?? null;
 		}
 
 		// Search by name (case-insensitive exact match first)
 		const queryLower = String(query).toLowerCase().trim();
-		let exactMatch = teams.find(team => team.name.toLowerCase() === queryLower);
+		let exactMatch = teams.find((team) => team.name.toLowerCase() === queryLower);
 		if (exactMatch) {
 			return exactMatch;
 		}
@@ -259,7 +259,7 @@ export class FllTeamManager {
 		let closestTeam = null;
 		let closestDistance = Infinity;
 
-		teams.forEach(team => {
+		teams.forEach((team) => {
 			const distance = this._levenshteinDistance(queryLower, team.name.toLowerCase());
 			if (distance < closestDistance) {
 				closestDistance = distance;
@@ -301,7 +301,7 @@ export class FllTeamManager {
 				matrix[j][i] = Math.min(
 					matrix[j][i - 1] + 1, // deletion
 					matrix[j - 1][i] + 1, // insertion
-					matrix[j - 1][i - 1] + indicator // substitution
+					matrix[j - 1][i - 1] + indicator, // substitution
 				);
 			}
 		}

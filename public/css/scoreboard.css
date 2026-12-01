@@ -719,7 +719,7 @@ html {
 	gap: 18px;
 	width: min(96vw, 1540px);
 	transform: translate(-50%, 24px);
-    pointer-events: none;
+	pointer-events: none;
 }
 
 .basketballScoreboardLogo {

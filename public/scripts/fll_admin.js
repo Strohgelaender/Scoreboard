@@ -72,9 +72,9 @@ async function setRound() {
 		const response = await fetch('/round', {
 			method: 'PUT',
 			headers: {
-				'Content-Type': 'text/plain'
+				'Content-Type': 'text/plain',
 			},
-			body: roundValue
+			body: roundValue,
 		});
 		if (response.ok) {
 			console.log('Round set to:', roundValue);
@@ -91,7 +91,7 @@ async function setRound() {
 async function nextMatch() {
 	try {
 		const response = await fetch('/next', {
-			method: 'PUT'
+			method: 'PUT',
 		});
 		if (response.ok) {
 			console.log('Moved to next match');
@@ -156,9 +156,9 @@ async function selectTeam(team) {
 		const response = await fetch(endpoint, {
 			method: 'POST',
 			headers: {
-				'Content-Type': 'application/json'
+				'Content-Type': 'application/json',
 			},
-			body: JSON.stringify(team)
+			body: JSON.stringify(team),
 		});
 		if (response.ok) {
 			displayTeam(currentTeamToChange.toUpperCase(), team);
