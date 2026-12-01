@@ -709,6 +709,188 @@ html {
 	height: 130px;
 }
 
+#basketballScoreboard {
+	position: fixed;
+	left: 50%;
+	bottom: 28px;
+	z-index: 20;
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	width: min(96vw, 1540px);
+	transform: translate(-50%, 24px);
+    pointer-events: none;
+}
+
+.basketballScoreboardLogo {
+	flex: 0 0 clamp(72px, 7vw, 132px);
+	width: clamp(72px, 7vw, 132px);
+	height: clamp(72px, 7vw, 132px);
+	object-fit: contain;
+	transform: scale(0);
+	opacity: 0;
+}
+
+.basketballScoreboardPanel {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	border-radius: 12px;
+}
+
+.basketballScoreboardMain,
+.basketballScoreboardDetails {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 120px minmax(130px, 0.8fr) 120px minmax(0, 1fr);
+	align-items: center;
+	text-align: center;
+}
+
+.basketballScoreboardMain {
+	background: var(--futsal-background-long);
+}
+
+.basketballScoreboardDetails {
+	background: var(--main-color);
+}
+
+.basketballScoreboardMain {
+	position: relative;
+	min-height: 88px;
+	padding: 4px 22px 0;
+	clip-path: inset(0 50% 0 50%);
+}
+
+.basketballScoreboardDetails {
+	clip-path: inset(0 0 100% 0);
+}
+
+.basketballScoreboardShirtLine {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	width: 12px;
+}
+
+#basketballHomeShirtLine {
+	left: 0;
+}
+
+#basketballAwayShirtLine {
+	right: 0;
+}
+
+.basketballScoreboardTeamName {
+	overflow: hidden;
+	font-size: clamp(18px, 1.65vw, 32px);
+	font-family: DFBSans-Bold, sans-serif;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.basketballScoreboardScore {
+	position: relative;
+	font-size: clamp(42px, 3.5vw, 68px);
+	font-family: DFBSans-Bold, sans-serif;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+}
+
+.basketballScoreboardScoreValue {
+	display: block;
+	transition: opacity 0.18s ease;
+}
+
+.basketballScoreboardPointOverlay {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	font-size: 0.72em;
+	opacity: 0;
+	transform: scale(0.75);
+	transition:
+		opacity 0.18s ease,
+		transform 0.18s ease;
+}
+
+.basketballScoreboardScore.point-scored .basketballScoreboardScoreValue {
+	opacity: 0;
+}
+
+.basketballScoreboardScore.point-scored .basketballScoreboardPointOverlay {
+	opacity: 1;
+	transform: scale(1);
+}
+
+.basketballScoreboardClock {
+	font-size: clamp(30px, 2.5vw, 48px);
+	font-family: DFBSans-Bold, sans-serif;
+	font-variant-numeric: tabular-nums;
+}
+
+.basketballScoreboardDetails {
+	min-height: 42px;
+	padding: 0 22px 8px;
+	border-top: 2px solid var(--spielfeld-color);
+	font-size: 20px;
+	font-family: DFBSans-Bold, sans-serif;
+}
+
+.basketballScoreboardFouls {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 8px;
+}
+
+.basketballFoulBars {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	height: 20px;
+}
+
+.basketballFoulBar {
+	width: 50px;
+	height: 16px;
+	border: 2px solid var(--futsal-accent);
+	border-radius: 2px;
+	transition:
+		background-color 0.18s ease,
+		border-color 0.18s ease;
+}
+
+.basketballFoulBar.is-filled {
+	border-color: var(--secondary-color);
+	background-color: var(--secondary-color);
+}
+
+.basketballFoulBars.over-limit {
+	color: var(--foul-warning);
+}
+
+.basketballFoulBars.over-limit .basketballFoulBar {
+	border-color: var(--foul-warning);
+}
+
+.basketballFoulBars.over-limit .basketballFoulBar.is-filled {
+	background-color: var(--foul-warning);
+}
+
+.basketballScoreboardDetails > :first-child {
+	grid-column: 1;
+}
+
+#basketballQuarter {
+	grid-column: 3;
+	font-size: 22px;
+}
+
+.basketballScoreboardDetails > :last-child {
+	grid-column: 5;
+}
+
 #bottomScoreWrapper {
 	display: flex;
 	justify-content: flex-start;

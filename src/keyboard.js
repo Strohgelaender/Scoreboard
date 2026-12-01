@@ -46,9 +46,22 @@ export class Keyboard {
 				this.eventEmitter('GOAL');
 				break;
 			case 'POINT_1':
+			case 'POINTS_1':
+			case 'POINT 1':
+			case 'POINTS 1':
+				this.eventEmitter('POINT_1');
+				break;
 			case 'POINT_2':
+			case 'POINTS_2':
+			case 'POINT 2':
+			case 'POINTS 2':
+				this.eventEmitter('POINT_2');
+				break;
 			case 'POINT_3':
-				this.eventEmitter(input);
+			case 'POINTS_3':
+			case 'POINT 3':
+			case 'POINTS 3':
+				this.eventEmitter('POINT_3');
 				break;
 			case 'OWN GOAL':
 			case 'OWN_GOAL':
@@ -91,6 +104,11 @@ export class Keyboard {
 			case 'TOGGLE_SCOREBOARD':
 			case 'TOGGLE':
 				this.eventEmitter('TOGGLE_SCOREBOARD');
+				return;
+			case 'BASKETBALL':
+			case 'BASKETBALL_SCOREBOARD':
+			case 'TOGGLE_BASKETBALL_SCOREBOARD':
+				this.eventEmitter('TOGGLE_BASKETBALL_SCOREBOARD');
 				return;
 			case 'BOTTOM':
 			case 'BOTTOM_SCOREBOARD':

@@ -118,6 +118,53 @@
 			</div>
 		</div>
 
+		<div id="basketballScoreboard">
+			<img id="basketballHomeImage" class="basketballScoreboardLogo refreshTeamImage" src="/image/home" alt="Logo Heimteam" />
+			<div class="basketballScoreboardPanel">
+				<div class="basketballScoreboardMain" id="basketballScoreboardMain">
+					<span id="basketballHomeShirtLine" class="basketballScoreboardShirtLine"></span>
+					<span id="basketballHomeName" class="basketballScoreboardTeamName">Heim</span>
+					<span class="basketballScoreboardScore">
+						<span id="basketballHomeScore" class="basketballScoreboardScoreValue">0</span>
+						<span id="basketballHomePointOverlay" class="basketballScoreboardPointOverlay" aria-hidden="true"></span>
+					</span>
+					<span id="basketballClock" class="basketballScoreboardClock">00:00</span>
+					<span class="basketballScoreboardScore">
+						<span id="basketballAwayScore" class="basketballScoreboardScoreValue">0</span>
+						<span id="basketballAwayPointOverlay" class="basketballScoreboardPointOverlay" aria-hidden="true"></span>
+					</span>
+					<span id="basketballAwayName" class="basketballScoreboardTeamName">Gast</span>
+					<span id="basketballAwayShirtLine" class="basketballScoreboardShirtLine"></span>
+				</div>
+				<div class="basketballScoreboardDetails" id="basketballScoreboardDetails">
+					<!-- Previous foul-count display; swap this with the bar indicator to restore it.
+					<span class="basketballScoreboardFouls">Fouls <span id="basketballHomeFouls">0</span></span>
+					-->
+					<span class="basketballScoreboardFouls">
+						<span id="basketballHomeFoulBars" class="basketballFoulBars" role="img" aria-label="0 Fouls">
+							<div class="basketballFoulBar"></div>
+							<div class="basketballFoulBar"></div>
+							<div class="basketballFoulBar"></div>
+							<div class="basketballFoulBar"></div>
+						</span>
+					</span>
+					<span id="basketballQuarter">1. Viertel</span>
+					<!-- Previous foul-count display; swap this with the bar indicator to restore it.
+					<span class="basketballScoreboardFouls">Fouls <span id="basketballAwayFouls">0</span></span>
+					-->
+					<span class="basketballScoreboardFouls">
+						<span id="basketballAwayFoulBars" class="basketballFoulBars" role="img" aria-label="0 Fouls">
+							<div class="basketballFoulBar"></div>
+							<div class="basketballFoulBar"></div>
+							<div class="basketballFoulBar"></div>
+							<div class="basketballFoulBar"></div>
+						</span>
+					</span>
+				</div>
+			</div>
+			<img id="basketballAwayImage" class="basketballScoreboardLogo refreshTeamImage" src="/image/away" alt="Logo Gastteam" />
+		</div>
+
 		<div id="aufstellung">
 			<div id="aufstellungContent">
 				<div id="aufstellungBox">

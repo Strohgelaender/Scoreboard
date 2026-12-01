@@ -5,6 +5,7 @@ let gameTimeSocket;
 const LINEUP = 'LINEUP';
 const REFEREES = 'REFEREES';
 const BIG_SCOREBOARD = 'BIG_SCOREBOARD';
+const BASKETBALL_SCOREBOARD = 'BASKETBALL_SCOREBOARD';
 const CASTER = 'CASTER';
 const LOWER_THIRD = 'LOWER_THIRD';
 const TABLE = 'TABLE';
@@ -20,6 +21,7 @@ const transitions = {
 	[LINEUP]: animateLineup.bind(this, 0, []),
 	[REFEREES]: animateReferees,
 	[BIG_SCOREBOARD]: toggleBigScoreboard,
+	[BASKETBALL_SCOREBOARD]: toggleBasketballScoreboard,
 	[CASTER]: showCaster,
 	[LOWER_THIRD]: toggleLowerThird,
 	[TABLE]: showTable.bind(this, []),
@@ -37,7 +39,11 @@ const DEFAULT_TIME = '00:00';
 let currentContent;
 
 let showingSmallScoreboard = true;
+let defaultScoreboardsInitialized = false;
 let foulsTimeout;
+let basketballScoreboardHideTimeout;
+let basketballScoreboardVisible = false;
+const basketballPointAnimationTimeouts = {};
 
 let fullNames;
 let teamImages;
@@ -73,15 +79,23 @@ function loadTeams() {
 
 			setText('bigHomeName', home.fullName);
 			setText('bigAwayName', away.fullName);
+			setText('basketballHomeName', home.fullName);
+			setText('basketballAwayName', away.fullName);
+			document.getElementById('basketballHomeImage').src = home.imagePath;
+			document.getElementById('basketballAwayImage').src = away.imagePath;
 
 			document.getElementById('homeTimeShirtLine').style.backgroundColor = home.shirtColor;
 			document.getElementById('awayTimeShirtLine').style.backgroundColor = away.shirtColor;
+			document.getElementById('basketballHomeShirtLine').style.backgroundColor = home.shirtColor;
+			document.getElementById('basketballAwayShirtLine').style.backgroundColor = away.shirtColor;
 
 			matchdayNumber = value.matchday;
-			section = value.section;
+			section = value.section ?? section;
+			updateBasketballQuarter();
 			gameRules = value.game;
 			updateLeagueTableSettings(gameRules);
 			updateLineupCourtMarking(gameRules?.lineupCourtMarking);
+			initializeDefaultScoreboards();
 			matchEnded = value.matchEnded;
 			matchTimerRunning = value.timerRunning;
 			if (section > 1) {
@@ -92,6 +106,18 @@ function loadTeams() {
 			}
 		})
 		.catch(console.log);
+}
+
+function initializeDefaultScoreboards() {
+	if (defaultScoreboardsInitialized) {
+		return;
+	}
+	defaultScoreboardsInitialized = true;
+
+	if (gameRules?.lineupCourtMarking === 'basketball-three-point') {
+		toggleScoreboard();
+		toggleBasketballScoreboard();
+	}
 }
 
 function refreshTeamImages() {
@@ -105,6 +131,7 @@ function updateTimerFromServer() {
 	gameTimeSocket = createWebsocket('time/game', (value) => {
 		const newTime = value?.data?.length ? value.data : DEFAULT_TIME;
 		document.getElementById('time').textContent = newTime;
+		setText('basketballClock', newTime);
 		time = newTime;
 	});
 }
@@ -128,11 +155,13 @@ function handleEventInternal(event) {
 		case 'GOAL':
 			showGoalAnimation(event);
 			updateScoreboardInternal();
+			showBasketballPointAnimation(event);
 			break;
 		case 'POINT_1':
 		case 'POINT_2':
 		case 'POINT_3':
 			updateScoreboardInternal();
+			showBasketballPointAnimation(event);
 			break;
 		case 'OWN_GOAL':
 			updateScoreboardInternal();
@@ -160,6 +189,9 @@ function handleEventInternal(event) {
 			break;
 		case 'SHOW_BOTTOM_SCOREBOARD':
 			bigContentSafeguard(BIG_SCOREBOARD, () => toggleBigScoreboard(event.goalEvents));
+			break;
+		case 'TOGGLE_BASKETBALL_SCOREBOARD':
+			bigContentSafeguard(BASKETBALL_SCOREBOARD, toggleBasketballScoreboard);
 			break;
 		case 'LINEUP':
 			bigContentSafeguard(LINEUP, () => animateLineup(event.team === 'HOME' ? 0 : 1, event.players));
@@ -201,6 +233,7 @@ function handleEventInternal(event) {
 			section = event.period ?? section + 1;
 			matchTimerRunning = false;
 			updateHalfIndicator();
+			updateBasketballQuarter();
 			break;
 		case 'MATCH_TIMER_STATE':
 			section = event.section ?? section;
@@ -209,6 +242,7 @@ function handleEventInternal(event) {
 				matchEnded = false;
 			}
 			updateHalfIndicator();
+			updateBasketballQuarter();
 			break;
 		case 'MATCH_END':
 			matchEnded = true;
@@ -217,6 +251,7 @@ function handleEventInternal(event) {
 		case 'SECOND_HALF':
 			section++;
 			updateHalfIndicator();
+			updateBasketballQuarter();
 			break;
 		case 'REFRESH':
 			loadTeams();
@@ -380,10 +415,16 @@ function setBigExtraText(goalEvents) {
 	const initialTime = countUp ? DEFAULT_TIME : formatMatchTime(periodDuration);
 	const elapsedSeconds = parseMatchTime(time);
 	const isHalfTime = halfTimeAfterPeriods.some((period) => {
-		if (countUp) {
-			return period < periods && elapsedSeconds === (period * periodDuration) / 1000 && !matchTimerRunning;
+		if (matchTimerRunning) {
+			return false;
 		}
-		return ((period < periods && section === period) || section === period + 1) && time === DEFAULT_TIME && !matchTimerRunning;
+		if (period >= periods) {
+			return false;
+		}
+		if (countUp) {
+			return elapsedSeconds === (period * periodDuration) / 1000;
+		}
+		return (section === period && time === '00:00') || (section === period + 1 && time === DEFAULT_TIME);
 	});
 
 	let additionalText = '';
@@ -678,6 +719,15 @@ function updateScore() {
 	setText('bigAwayScore', scoreAway);
 	setText('homeScoreboardScore', scoreHome);
 	setText('awayScoreboardScore', scoreAway);
+
+	setTimeout(() => {
+		setText('basketballHomeScore', scoreHome);
+		setText('basketballAwayScore', scoreAway);
+		setText('basketballHomeFouls', foulsHome);
+		setText('basketballAwayFouls', foulsAway);
+		updateBasketballFoulBars('Home', foulsHome);
+		updateBasketballFoulBars('Away', foulsAway);
+	}, 500);
 }
 
 function doubleDigitAdjustments() {
@@ -722,6 +772,81 @@ function updateFouls() {
 	updateFoulsBox();
 	updateFoulsContent('homeTimeFouls', foulsHome);
 	updateFoulsContent('awayTimeFouls', foulsAway);
+	setText('basketballHomeFouls', foulsHome);
+	setText('basketballAwayFouls', foulsAway);
+	updateBasketballFoulBars('Home', foulsHome);
+	updateBasketballFoulBars('Away', foulsAway);
+}
+
+function updateBasketballFoulBars(team, fouls) {
+	const bars = document.getElementById(`basketball${team}FoulBars`);
+	if (!bars) {
+		return;
+	}
+
+	bars.setAttribute('aria-label', `${fouls} Fouls`);
+	bars.classList.toggle('over-limit', fouls > 4);
+	for (const [index, bar] of Array.from(bars.children).entries()) {
+		bar.classList.toggle('is-filled', index < Math.min(fouls, 4));
+	}
+}
+
+function showBasketballPointAnimation(event) {
+	if (!basketballScoreboardVisible || !['HOME', 'AWAY'].includes(event.team)) {
+		return;
+	}
+
+	const points = event.points ?? (event.eventType === 'GOAL' ? 1 : Number(event.eventType.slice(-1)));
+	if (![1, 2, 3].includes(points)) {
+		return;
+	}
+
+	const team = event.team === 'HOME' ? 'Home' : 'Away';
+	const score = document.getElementById(`basketball${team}Score`);
+	const overlay = document.getElementById(`basketball${team}PointOverlay`);
+	clearTimeout(basketballPointAnimationTimeouts[team]);
+	overlay.textContent = `+${points}`;
+	score.parentElement.classList.add('point-scored');
+	basketballPointAnimationTimeouts[team] = setTimeout(() => {
+		score.parentElement.classList.remove('point-scored');
+		overlay.textContent = '';
+	}, 900);
+}
+
+function toggleBasketballScoreboard() {
+	console.log('toggleBasketballScoreboard', basketballScoreboardVisible);
+	if (!basketballScoreboardVisible) {
+		basketballScoreboardVisible = true;
+		clearTimeout(basketballScoreboardHideTimeout);
+
+		currentContent = BASKETBALL_SCOREBOARD;
+
+		animate('basketballHomeImage', 'growImage', '0.5s');
+		animate('basketballAwayImage', 'growImage', '0.5s');
+		animate('basketballScoreboardMain', 'revealCenter', '0.5s');
+
+		basketballScoreboardHideTimeout = setTimeout(() => {
+			if (basketballScoreboardVisible) {
+				animate('basketballScoreboardDetails', 'revealDown', '0.4s');
+			}
+		}, 350);
+	} else {
+		basketballScoreboardVisible = false;
+		animate('basketballScoreboardDetails', 'revealDownOut', '0.3s');
+		basketballScoreboardHideTimeout = setTimeout(() => {
+			if (basketballScoreboardVisible) {
+				return;
+			}
+			animate('basketballScoreboardMain', 'revealCenterOut', '0.5s');
+			animate('basketballHomeImage', 'hideImage', '0.5s');
+			animate('basketballAwayImage', 'hideImage', '0.5s');
+		}, 300);
+		currentContent = undefined;
+	}
+}
+
+function updateBasketballQuarter() {
+	setText('basketballQuarter', `${section}. Viertel`);
 }
 
 function updateFoulsBox() {

@@ -78,6 +78,7 @@ html {
 	--futsal-blue-1: #003246;
 	--futsal-blue-2: #1eb4c8;
 	--futsal-accent: #6edce6;
+	--foul-warning: #e86a70;
 	--futsal-grey: #ebf0f6;
 	--futsal-spielfeld: #0088f7;
 	--futsal-background: linear-gradient(to top right, var(--futsal-blue-2) 5%, var(--futsal-blue-1) 100%);
@@ -105,7 +106,7 @@ html {
 	--stripes-animation: var(--futsal-stripes-animation);
 	--border-radius: 10px;
 
-    /*--main-color: #e5ae32;
+	/*--main-color: #e5ae32;
     --secondary-color: #ef4b2d; */
 
 	/*--more-info-background: var(--futsal-blue-2);*/
