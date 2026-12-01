@@ -30,6 +30,8 @@ const awayTeamPlayersUrl = 'https://datencenter.dfb.de/competitions/futsal-bunde
 const beachsoccerMatchdayUrl =
 	'https://datencenter.dfb.de//competitions/deutsche-beachsoccer-liga/seasons/2025/matchday/spieltagswochenenden-1-3/1-spieltag?utf8=%E2%9C%93&path=/competitions/deutsche-beachsoccer-liga/seasons/2025/matchday/spieltagswochenenden-1-3/1-spieltag?datacenter_name=datencenter';
 
+const basketballTableUrl = 'https://www.basketball-bund.net/rest/competition/actual/id/52531';
+
 const game = axios.create({ baseURL: matchUrl });
 const overview = axios.create({ baseURL: overviewUrl });
 const table = axios.create({ baseURL: tableUrl });
@@ -37,6 +39,7 @@ const matchday = axios.create({ baseURL: matchdayUrl });
 const beachsoccerMatchday = axios.create({ baseURL: beachsoccerMatchdayUrl });
 const matchdayQF = axios.create({ baseURL: matchdayUrlQF });
 const awayTeamPlayers = axios.create({ baseURL: awayTeamPlayersUrl });
+const tableBasketball = axios.create({ baseURL: basketballTableUrl });
 
 /*
 export const playoffMatches = [
@@ -135,6 +138,27 @@ export async function readTable() {
 	}
 }
 
+export async function readBasketballTable() {
+	try {
+		const response = await tableBasketball.get('');
+		const data = response.data;
+		const result = [];
+		for (const entry of data.data.tabelle.entries) {
+			const rank = entry.rang;
+			const team = entry.team.teamname;
+			const teamLogo = getTeamLogo(team);
+			const games = entry.s +  entry.n;
+			const goalDiff = entry.korbdiff;
+			const points = entry.anzGewinnpunkte;
+			result.push({ rank, team, teamLogo, games, goalDiff, points });
+		}
+		return result;
+	} catch (e) {
+		console.error(e);
+		return [];
+	}
+}
+
 function getTeamLogo(teamName) {
 	switch (teamName) {
 		case 'Hamburger SV':
@@ -178,6 +202,30 @@ function getTeamLogo(teamName) {
 			return '/images/small/korbach_golden_goalers.png';
 		case 'Beach Boyz Waldkraiburg':
 			return '/images/small/BSC-Beach-Boyz-Waldkraiburg.png';
+		case 'TSV 1884 Wolnzach':
+			return '/images/small/TSV _Wolnzach.png';
+		case 'Nürnberger Basketball Club':
+			return '/images/small/nbc.png';
+		case 'TG Landshut':
+			return '/images/small/tg_landshut.png';
+		case 'FC Bayern München 3':
+			return '/images/small/fcbayern.png';
+			case 'Dukes Dingolfing':
+			return '/images/small/dukes.png';
+		case 'TSV Jahn Freising':
+			return '/images/small/tsv_jahn_freising.png';
+		case 'TSV 1865 Dachau':
+			return '/images/small/tsvdachau1865.png';
+		case 'Fibalon Baskets Neumarkt':
+			return '/images/small/FBNM.png';
+		case 'TV 1881 Altdorf':
+			return '/images/small/altdorf.png';
+		case 'PSV Ingolstadt':
+			return '/images/small/psv.png';
+		case 'TSV Milbertshofen':
+			return '/images/small/tsv_milbertshofen.png';
+		case 'TSV Neuötting':
+			return '/images/small/neuötting.png';
 	}
 }
 
