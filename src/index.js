@@ -42,7 +42,7 @@ export function getMatchTimer() {
 	return game.matchTimer;
 }
 
-app.listen(PORT, () => console.log(`Server started at port ${PORT}`));
+const server = app.listen(PORT, () => console.log(`Server started at port ${PORT}`));
 
 app.use(express.static('public'));
 app.use(bodyParser.json({ limit: '50mb' }));
@@ -71,7 +71,7 @@ app.get('/matchday/:day', (req, res) => {
 	res.redirect(`/html/matchday.html?day=${req.params.day}`);
 });
 
-app.use('/events', tinyws(), async (req) => {
+app.use('/events', async (req) => {
 	if (req.ws) {
 		const ws = await req.ws();
 		setupCloseListener(ws, eventWS);
@@ -120,7 +120,7 @@ app.get('/players', (req, res) => {
 	res.send({ home: game.homeTeam.players, away: game.awayTeam.players });
 });
 
-app.get('/time/game', tinyws(), async (req) => {
+app.get('/time/game', async (req) => {
 	if (req.ws) {
 		const ws = await req.ws();
 		setupCloseListener(ws, timerWS.game);
@@ -129,7 +129,7 @@ app.get('/time/game', tinyws(), async (req) => {
 	}
 });
 
-app.get('/time/half', tinyws(), async (req) => {
+app.get('/time/half', async (req) => {
 	if (req.ws) {
 		const ws = await req.ws();
 		setupCloseListener(ws, timerWS.half);
@@ -140,7 +140,7 @@ app.get('/time/half', tinyws(), async (req) => {
 
 // TODO: Should we support multiple red card timers per team?
 // This should be super super rare and I don't think it's worth the effort
-app.get('/time/red/:team', tinyws(), async (req) => {
+app.get('/time/red/:team', async (req) => {
 	const team = req.params.team.toLowerCase();
 	if (team !== 'home' && team !== 'away') {
 		return;
@@ -213,7 +213,7 @@ app.post('/away', express.json(), (req, res) => {
 });
 
 // FLL data endpoints
-app.get('/teamA', tinyws(), async (req) => {
+app.get('/teamA', async (req) => {
 	if (req.ws) {
 		const ws = await req.ws();
 		setupCloseListener(ws, timerWS.teamA);
@@ -222,7 +222,7 @@ app.get('/teamA', tinyws(), async (req) => {
 	}
 });
 
-app.get('/teamB', tinyws(), async (req) => {
+app.get('/teamB', async (req) => {
 	if (req.ws) {
 		const ws = await req.ws();
 		setupCloseListener(ws, timerWS.teamB);
@@ -280,6 +280,8 @@ app.get('/api/fll/current', (req, res) => {
 app.get('/api/fll/upcoming', (req, res) => {
 	res.send(fllManager.getUpcomingMatches());
 });
+
+tinyws({ handler: app }, server);
 
 export function sendEvent(event) {
 	if (game.handleEvent(event)) {

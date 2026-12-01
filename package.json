@@ -18,24 +18,24 @@
 	},
 	"dependencies": {
 		"@elgato-stream-deck/node": "7.9.0",
-		"@julusian/jpeg-turbo": "2.2.0",
+		"@julusian/jpeg-turbo": "3.1.0",
 		"axios": "1.21.1",
 		"body-parser": "2.4.0",
-		"dotenv": "16.5.0",
+		"dotenv": "18.0.10",
 		"express": "5.3.0",
-		"node-html-parser": "7.1.0",
+		"node-html-parser": "9.0.7",
 		"obs-websocket-js": "5.0.8",
-		"sharp": "0.34.2",
-		"tinyws": "^0.1.0"
+		"sharp": "0.35.6",
+		"tinyws": "^1.0.0"
 	},
 	"devDependencies": {
-		"@eslint/js": "^9.28.0",
-		"eslint": "^9.28.0",
-		"eslint-config-prettier": "^10.1.8",
+		"@eslint/js": "^10.0.1",
+		"eslint": "^10.16.0",
+		"eslint-config-prettier": "^10.1.9",
 		"eslint-plugin-prettier": "^5.5.7",
-		"globals": "^16.2.0",
+		"globals": "^17.15.0",
 		"nodemon": "^3.1.14",
-		"npm-check-updates": "^18.0.1",
+		"npm-check-updates": "^23.1.1",
 		"prettier": "3.10.1"
 	}
 }
