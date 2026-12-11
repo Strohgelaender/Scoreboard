@@ -98,6 +98,7 @@ export class GameService {
 			event.points = points;
 			this.addScore(event.team === 'HOME', points);
 			this.handleRedCardGoal(event);
+			// this.pauseTimer();
 		} else if (event.eventType === 'OWN_GOAL') {
 			this.reduceScore(event.team === 'HOME');
 		} else if (event.eventType.startsWith('POINT_')) {
@@ -106,6 +107,7 @@ export class GameService {
 				event.points = points;
 				this.addScore(event.team === 'HOME', points);
 			}
+			// this.pauseTimer();
 		}
 
 		if (event.eventType === 'FOUL') {
@@ -138,6 +140,7 @@ export class GameService {
 		this.clearPeriodTransition();
 		this.periodTransitionTimeout = setTimeout(() => {
 			this.periodTransitionTimeout = null;
+			this.matchTimer.updateTimeText(0);
 			this.sendEvent({ eventType: 'NEXT_PERIOD', period: period + 1 });
 			if (this.rules.resetFoulsEachPeriod) {
 				this.sendEvent({ eventType: 'CLEAR_FOULS' });

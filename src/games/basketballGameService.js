@@ -12,6 +12,7 @@ export class BasketballGameService extends GameService {
 			game: 'basketball',
 			periodDuration: 10 * 60 * 1000,
 			periods: 4,
+			defaultTime: '10:00',
 			countUp: false,
 			lineupCourtMarking: 'basketball-three-point',
 			resetFoulsEachPeriod: true,

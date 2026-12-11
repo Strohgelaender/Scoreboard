@@ -5,6 +5,7 @@ export class SoccerGameService extends GameService {
 		super(sendEvent, sendWS, {
 			game: 'soccer',
 			periodDuration: 45 * 60 * 1000,
+			defaultTime: '00:00',
 			periods: 2,
 			countUp: true,
 			breakAfterPeriods: [1],

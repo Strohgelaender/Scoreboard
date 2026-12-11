@@ -34,8 +34,6 @@ const transitions = {
 	[PREVIOUS_MATCHES]: showPreviousMatches,
 };
 
-const DEFAULT_TIME = '00:00';
-
 let currentContent;
 
 let showingSmallScoreboard = true;
@@ -55,6 +53,7 @@ let matchdayNumber;
 let gameRules;
 let matchEnded = false;
 let matchTimerRunning = false;
+let defaultTime;
 
 document.addEventListener('DOMContentLoaded', () => {
 	loadTeams();
@@ -92,10 +91,14 @@ function loadTeams() {
 			matchdayNumber = value.matchday;
 			section = value.section ?? section;
 			updateBasketballQuarter();
-			gameRules = value.game;
+
+			gameRules = value.rules;
+			defaultTime = gameRules.defaultTime;
+			document.body.classList.toggle('basketball-theme', gameRules?.game === 'basketball');
 			updateLeagueTableSettings(gameRules);
 			updateLineupCourtMarking(gameRules?.lineupCourtMarking);
 			initializeDefaultScoreboards();
+
 			matchEnded = value.matchEnded;
 			matchTimerRunning = value.timerRunning;
 			if (section > 1) {
@@ -129,8 +132,8 @@ function refreshTeamImages() {
 
 function updateTimerFromServer() {
 	gameTimeSocket = createWebsocket('time/game', (value) => {
-		const newTime = value?.data?.length ? value.data : DEFAULT_TIME;
-		document.getElementById('time').textContent = newTime;
+		const newTime = value?.data?.length ? value.data : defaultTime;
+		setText('time', newTime);
 		setText('basketballClock', newTime);
 		time = newTime;
 	});
@@ -364,7 +367,7 @@ let showingVersus = false;
 function toggleBigScoreboard(goalEvents) {
 	if (!currentContent) {
 		showingExtraText = setBigExtraText(goalEvents);
-		showingVersus = section === 1 && time === DEFAULT_TIME;
+		showingVersus = section === 1 && time === defaultTime;
 		animate('bottomAdditionalBackground', 'revealCenter', '0.5s');
 		setTimeout(() => {
 			animate('bottomScoreBackground', 'revealCenter', '0.5s');
@@ -412,7 +415,7 @@ function setBigExtraText(goalEvents) {
 	const periods = gameRules?.periods ?? 2;
 	const countUp = gameRules?.countUp ?? true;
 	const halfTimeAfterPeriods = gameRules?.halfTimeAfterPeriods ?? gameRules?.breakAfterPeriods ?? [1];
-	const initialTime = countUp ? DEFAULT_TIME : formatMatchTime(periodDuration);
+	const initialTime = countUp ? defaultTime : formatMatchTime(periodDuration);
 	const elapsedSeconds = parseMatchTime(time);
 	const isHalfTime = halfTimeAfterPeriods.some((period) => {
 		if (matchTimerRunning) {
@@ -424,7 +427,7 @@ function setBigExtraText(goalEvents) {
 		if (countUp) {
 			return elapsedSeconds === (period * periodDuration) / 1000;
 		}
-		return (section === period && time === '00:00') || (section === period + 1 && time === DEFAULT_TIME);
+		return (section === period && time === '00:00') || (section === period + 1 && time === defaultTime);
 	});
 
 	let additionalText = '';
@@ -785,9 +788,9 @@ function updateBasketballFoulBars(team, fouls) {
 	}
 
 	bars.setAttribute('aria-label', `${fouls} Fouls`);
-	bars.classList.toggle('over-limit', fouls > 4);
 	for (const [index, bar] of Array.from(bars.children).entries()) {
-		bar.classList.toggle('is-filled', index < Math.min(fouls, 4));
+		bar.classList.toggle('is-filled', index < Math.min(fouls, 5));
+		bar.classList.toggle('is-limit', fouls >= 5);
 	}
 }
 
@@ -846,7 +849,7 @@ function toggleBasketballScoreboard() {
 }
 
 function updateBasketballQuarter() {
-	setText('basketballQuarter', `${section}. Viertel`);
+	setText('basketballQuarter', section > 4 ? 'Overtime' : `${section}. Viertel`);
 }
 
 function updateFoulsBox() {

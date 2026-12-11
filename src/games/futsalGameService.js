@@ -5,6 +5,7 @@ export class FutsalGameService extends GameService {
 		super(sendEvent, sendWS, {
 			game: 'futsal',
 			periodDuration: 20 * 60 * 1000,
+			defaultTime: '20:00',
 			periods: 2,
 			countUp: false,
 			halftimeDuration: (14 * 60 + 30) * 1000,
