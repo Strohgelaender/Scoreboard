@@ -5,13 +5,17 @@ import { SoccerGameService } from './games/soccerGameService.js';
 
 const GAME_SERVICES = {
 	BASKETBALL: BasketballGameService,
+	B: BasketballGameService,
 	BEACHSOCCER: BeachSoccerGameService,
+	BS: BeachSoccerGameService,
 	FUTSAL: FutsalGameService,
-	FUSSBALL: SoccerGameService,
+	F: FutsalGameService,
 	SOCCER: SoccerGameService,
+	FUSSBALL: SoccerGameService,
+	S: SoccerGameService,
 };
 
-export function createGameService(sendEvent, sendWS, sport = process.env.SPORT || 'basketball') {
+export function createGameService(sendEvent, sendWS, sport = process.argv[2] || process.env.SPORT || 'basketball') {
 	const sportName = sport.trim().toUpperCase().replace(/[-_ ]/g, '');
 	const service = GAME_SERVICES[sportName];
 	if (!service) {
