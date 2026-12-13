@@ -8,6 +8,7 @@ import { ObsService } from './obsService.js';
 import { FllTeamManager } from './fllTeamManager.js';
 
 const PORT = process.env.PORT || 1860;
+const SCOREBOARD_PATH = '/scoreboard';
 
 const eventWS = [];
 const timerWS = {
@@ -42,7 +43,10 @@ export function getMatchTimer() {
 	return game.matchTimer;
 }
 
-const server = app.listen(PORT, () => console.log(`Server started at port ${PORT}`));
+const server = app.listen(PORT, () => {
+	console.log(`Server started at port ${PORT}`);
+	console.log(`Running at: http://localhost:${PORT}${SCOREBOARD_PATH}`);
+});
 
 app.use(express.static('public'));
 app.use(bodyParser.json({ limit: '50mb' }));
@@ -51,7 +55,7 @@ app.get('/', (req, res) => {
 	res.send('The Server is up and running');
 });
 
-app.get('/scoreboard', (req, res) => {
+app.get(SCOREBOARD_PATH, (req, res) => {
 	res.redirect('/html/scoreboard.html');
 });
 
