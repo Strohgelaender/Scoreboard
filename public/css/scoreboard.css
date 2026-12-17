@@ -750,19 +750,11 @@ html {
 	background: var(--background-long);
 }
 
-.basketballScoreboardDetails {
-	background: var(--main-color);
-}
-
 .basketballScoreboardMain {
 	position: relative;
 	min-height: 88px;
 	padding: 0 22px 0;
 	clip-path: inset(0 50% 0 50%);
-}
-
-.basketballScoreboardDetails {
-	clip-path: inset(0 0 100% 0);
 }
 
 .basketballScoreboardShirtLine {
@@ -832,9 +824,10 @@ html {
 .basketballScoreboardDetails {
 	min-height: 42px;
 	padding: 0 22px 8px;
-	border-top: 2px solid var(--spielfeld-color);
 	font-size: 20px;
 	font-family: DFBSans-Bold, sans-serif;
+    background: var(--secondary-color);
+    clip-path: inset(0 0 100% 0);
 }
 
 .basketballScoreboardFouls {

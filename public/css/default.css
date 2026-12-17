@@ -95,6 +95,7 @@ html {
 	--stripes-animation: none;
 
     --basketball-orange: #f58220;
+    --basketball-secondary: #08052f;
     --basketball-orange-light: #fc9829;
     --basketball-black: #111111;
 	--basketball-foul-empty: #46536A;
@@ -154,7 +155,7 @@ body:not(.basketball-theme) {
 body.basketball-theme {
 	--futsal-background: linear-gradient(to top right, var(--basketball-orange-light) 5%, var(--basketball-black) 100%);
 	/*--futsal-background-long: linear-gradient(to left, var(--basketball-black) 50%, var(--basketball-orange));*/
-	--futsal-background-long: #18243D;
+	--futsal-background-long: #e75719;
 	--futsal-transparent-background: linear-gradient(to right, rgba(245, 130, 32, 0.8) 25%, rgba(17, 17, 17, 0.9));
 	--accent-color: #ffffff;
 	--futsal-spielfeld: var(--basketball-orange);
@@ -164,7 +165,7 @@ body.basketball-theme {
 	--background-long: var(--futsal-background-long);
 	--transparent-background: var(--futsal-transparent-background);
 	--main-color: var(--basketball-orange);
-	--secondary-color: var(--basketball-black);
+	--secondary-color: var(--basketball-secondary);
 	--lower-thirds-top: var(--basketball-black);
 	--lower-thirds-bottom: var(--basketball-orange);
 	--spielfeld-color: var(--futsal-spielfeld);

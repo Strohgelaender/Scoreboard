@@ -836,14 +836,14 @@ function toggleBasketballScoreboard() {
 	} else {
 		basketballScoreboardVisible = false;
 		animate('basketballScoreboardDetails', 'revealDownOut', '0.3s');
+		animate('basketballHomeImage', 'hideImage', '0.5s');
+		animate('basketballAwayImage', 'hideImage', '0.5s');
 		basketballScoreboardHideTimeout = setTimeout(() => {
 			if (basketballScoreboardVisible) {
 				return;
 			}
 			animate('basketballScoreboardMain', 'revealCenterOut', '0.5s');
-			animate('basketballHomeImage', 'hideImage', '0.5s');
-			animate('basketballAwayImage', 'hideImage', '0.5s');
-		}, 300);
+		}, 250);
 		currentContent = undefined;
 	}
 }
